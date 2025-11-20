@@ -34,13 +34,21 @@ func main() {
 	)
 	defer close()
 
-	// Initialize handlers
+	// Initialize repositories
 	prodRepo := models.NewProductsRepository(db)
+	catRepo := models.NewCategoriesRepository(db)
+
+	// Initialize handlers
 	cat := catalog.NewCatalogHandler(prodRepo)
+	product := catalog.NewProductHandler(prodRepo)
+	categories := catalog.NewCategoriesHandler(catRepo)
 
 	// Set up routing
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /catalog", cat.HandleGet)
+	mux.HandleFunc("GET /catalog/{code}", product.HandleGet)
+	mux.HandleFunc("GET /categories", categories.HandleGet)
+	mux.HandleFunc("POST /categories", categories.HandlePost)
 
 	// Set up the HTTP server
 	srv := &http.Server{
